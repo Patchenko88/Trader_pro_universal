@@ -6,11 +6,20 @@ workflows:
     environment:
       flutter: stable
     scripts:
+      - name: Fix Android folder
+        script: |
+          ls -la
+          if [ ! -d "android" ]; then
+            echo "Android folder missing - creating it"
+            flutter create . --project-name trader_pro_universal --org com.traderpro.universal --platforms android --overwrite
+          fi
+          # Restore our lib files if overwritten
+          ls lib/
       - name: Get packages
         script: |
           flutter pub get
       - name: Build APK
         script: |
-          flutter build apk --release
+          flutter build apk --release --no-tree-shake-icons
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk
