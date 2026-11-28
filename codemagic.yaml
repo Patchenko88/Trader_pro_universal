@@ -6,15 +6,24 @@ workflows:
     environment:
       flutter: stable
     scripts:
-      - name: Fix Android folder
+      - name: Backup our code
         script: |
-          ls -la
-          if [ ! -d "android" ]; then
-            echo "Android folder missing - creating it"
-            flutter create . --project-name trader_pro_universal --org com.traderpro.universal --platforms android --overwrite
-          fi
-          # Restore our lib files if overwritten
-          ls lib/
+          mkdir -p /tmp/backup
+          cp -r lib /tmp/backup/lib
+          cp pubspec.yaml /tmp/backup/pubspec.yaml
+          echo "Backup OK"
+      - name: Create Android folder ONLY
+        script: |
+          flutter create . --project-name trader_pro_universal --org com.traderpro.universal --platforms android --overwrite
+          echo "Android created"
+      - name: Restore our Trader Pro code
+        script: |
+          rm -rf lib
+          cp -r /tmp/backup/lib lib
+          cp /tmp/backup/pubspec.yaml pubspec.yaml
+          echo "Restored:"
+          ls -la lib/
+          head -n 5 lib/main.dart
       - name: Get packages
         script: |
           flutter pub get
